@@ -148,6 +148,7 @@ const PotentialSetGenerator = fc
       nil: undefined,
     }),
     weight: WeightGenerator,
+    fatigue: fc.constantFrom(undefined, 'easy' as const, 'moderate' as const, 'hard' as const),
   })
   .map(PotentialSet.of);
 

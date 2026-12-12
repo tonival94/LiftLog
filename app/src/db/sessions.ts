@@ -173,6 +173,7 @@ export function sessionToRows(session: Session): SessionRows {
           repsCompleted: set.set?.repsCompleted ?? null,
           completedAt: set.set?.completionDateTime ?? null,
           completedAtMs: set.set ? toEpochMs(set.set.completionDateTime) : null,
+          fatigue: set.fatigue ?? null,
         }),
       );
       return;
@@ -210,6 +211,7 @@ function weightedExerciseFromRows(exercise: RecordedExerciseRow, sets: WeightedS
     potentialSets: sets.map((set) => ({
       target: { reps: { min: set.targetMin, max: set.targetMax } },
       weight: { value: set.weightValue, unit: set.weightUnit },
+      fatigue: set.fatigue ?? undefined,
       set:
         set.repsCompleted === null
           ? undefined

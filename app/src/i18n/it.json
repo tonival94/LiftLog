@@ -518,5 +518,12 @@
   "exercise.level.intermediate": "Intermedio",
   "exercise.mechanic.compound": "Composto",
   "exercise.mechanic.isolation": "Isolamento",
-  "cardio_timer.status.working": "Allenamento"
+  "cardio_timer.status.working": "Allenamento",
+  "workout.previous_session.label": "Sessione precedente · {date}",
+  "workout.previous_session_none.label": "Sessione precedente: nessuna sessione",
+  "workout.set_fatigue.a11y.label": "Fatica della serie {number}: {value}",
+  "workout.set_fatigue.easy.label": "Facile",
+  "workout.set_fatigue.moderate.label": "Media",
+  "workout.set_fatigue.hard.label": "Dura",
+  "workout.set_fatigue.unrated.label": "Non indicata"
 }

@@ -24,6 +24,7 @@ import type {
   ProgressionRuleJSON,
   RecordedExerciseJSON,
   ResistanceJSON,
+  SetFatigueJSON,
 } from '@/models/storage/versions/latest';
 import type { WeightUnitJSON } from '@/models/storage/versions/libs/weight';
 import { and, eq, SQL, sql } from 'drizzle-orm';
@@ -135,6 +136,7 @@ export const weightedSetsSchema = sqliteTable(
     repsCompleted: integer(),
     completedAt: text().$type<OffsetDateTimeJSON>(),
     completedAtMs: integer(),
+    fatigue: text().$type<SetFatigueJSON>(),
   },
   (table) => [
     primaryKey({ columns: [table.sessionId, table.exerciseOrd, table.ord] }),
