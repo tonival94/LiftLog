@@ -11,6 +11,10 @@
     },
     "weight": {
       "$ref": "./Weight.json"
+    },
+    "fatigue": {
+      "$ref": "./SetFatigue.json",
+      "description": "How hard the set felt, as the lifter rated it."
     }
   },
   "required": [

@@ -5,6 +5,7 @@ import {
   PotentialSetJSON,
   RecordedSetJSON,
   RecordedWeightedExerciseJSON,
+  SetFatigueJSON,
   fromOffsetDateTimeJSON,
   toOffsetDateTimeJSON,
 } from '@/models/storage/versions/latest';
@@ -14,6 +15,10 @@ import { Duration, OffsetDateTime } from '@js-joda/core';
 import { match } from 'ts-pattern';
 
 export type WeightAppliesTo = 'thisSet' | 'uncompletedSets' | 'allSets';
+
+export type SetFatigue = SetFatigueJSON;
+
+const fatigueCycle: (SetFatigue | undefined)[] = [undefined, 'easy', 'moderate', 'hard'];
 export class RecordedWeightedExercise {
   readonly type = 'RecordedWeightedExercise';
 
@@ -95,7 +100,7 @@ export class RecordedWeightedExercise {
   withNothingCompleted(): RecordedWeightedExercise {
     return this.with({
       notes: undefined,
-      potentialSets: this.potentialSets.map((ps) => ps.with({ set: undefined })),
+      potentialSets: this.potentialSets.map((ps) => ps.with({ set: undefined, fatigue: undefined })),
     });
   }
 
@@ -112,6 +117,12 @@ export class RecordedWeightedExercise {
             }),
           ),
       }),
+    );
+  }
+
+  withCycledFatigue(setIndex: number): RecordedWeightedExercise {
+    return this.withSet(setIndex, (s) =>
+      s.with({ fatigue: fatigueCycle[(fatigueCycle.indexOf(s.fatigue) + 1) % fatigueCycle.length] }),
     );
   }
 
@@ -323,6 +334,7 @@ export class PotentialSet {
     readonly weight: Weight,
     /** The target this set is chasing, carried on the performance rather than re-read from the plan. */
     readonly target: RepsTarget = { min: 0, max: 0 },
+    readonly fatigue?: SetFatigue,
   ) {}
 
   get isComplete(): boolean {
@@ -330,15 +342,22 @@ export class PotentialSet {
   }
 
   /** Build a set from named fields; preferred over the constructor, which leads with the absent one. */
-  static of(init: { set?: RecordedSet | undefined; weight: Weight; target?: RepsTarget }): PotentialSet {
-    return new PotentialSet(init.set, init.weight, init.target);
+  static of(init: {
+    set?: RecordedSet | undefined;
+    weight: Weight;
+    target?: RepsTarget;
+    fatigue?: SetFatigue | undefined;
+  }): PotentialSet {
+    return new PotentialSet(init.set, init.weight, init.target, init.fatigue);
   }
 
   static fromJSON(json: PotentialSetJSON): PotentialSet {
-    return new PotentialSet(json.set ? RecordedSet.fromJSON(json.set) : undefined, Weight.fromJSON(json.weight), {
-      min: json.target.reps.min,
-      max: json.target.reps.max,
-    });
+    return new PotentialSet(
+      json.set ? RecordedSet.fromJSON(json.set) : undefined,
+      Weight.fromJSON(json.weight),
+      { min: json.target.reps.min, max: json.target.reps.max },
+      json.fatigue,
+    );
   }
 
   equals(other: PotentialSet | undefined): boolean {
@@ -352,7 +371,8 @@ export class PotentialSet {
       (this.set?.equals(other.set) ?? other.set === undefined) &&
       this.weight.equals(other.weight) &&
       this.target.min === other.target.min &&
-      this.target.max === other.target.max
+      this.target.max === other.target.max &&
+      this.fatigue === other.fatigue
     );
   }
 
@@ -361,6 +381,7 @@ export class PotentialSet {
       'set' in other ? other.set : this.set,
       'weight' in other ? other.weight! : this.weight,
       other.target ?? this.target,
+      'fatigue' in other ? other.fatigue : this.fatigue,
     );
   }
 
@@ -369,6 +390,7 @@ export class PotentialSet {
       target: { reps: { min: this.target.min, max: this.target.max } },
       set: this.set?.toJSON(),
       weight: this.weight.toJSON(),
+      fatigue: this.fatigue,
     };
   }
 }

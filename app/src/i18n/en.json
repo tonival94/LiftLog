@@ -822,5 +822,12 @@
   "whats_new.deloads.title": "Deload workouts",
   "whats_new.deloads.body": "Taking it easy today? Tap ⋯ during a workout and choose Deload. It won't count towards your progression, so next time you pick up where you left off.",
   "workout.deload.title": "Deload workout",
-  "workout.deload.body": "Next time, your weights will pick up from where you left off before the deload."
+  "workout.deload.body": "Next time, your weights will pick up from where you left off before the deload.",
+  "workout.previous_session.label": "Previous session · {date}",
+  "workout.previous_session_none.label": "Previous session: none",
+  "workout.set_fatigue.a11y.label": "Effort for set {number}: {value}",
+  "workout.set_fatigue.easy.label": "Easy",
+  "workout.set_fatigue.moderate.label": "Moderate",
+  "workout.set_fatigue.hard.label": "Hard",
+  "workout.set_fatigue.unrated.label": "Not rated"
 }

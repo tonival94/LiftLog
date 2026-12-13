@@ -58,7 +58,11 @@ export interface PotentialSetJSON {
   target: PlannedSetJSON;
   set?: RecordedSetJSON | undefined;
   weight: WeightJSON;
+  /** How hard the set felt, as the lifter rated it. */
+  fatigue?: SetFatigueJSON | undefined;
 }
+
+export type SetFatigueJSON = 'easy' | 'moderate' | 'hard';
 
 export interface RecordedSetJSON {
   /**

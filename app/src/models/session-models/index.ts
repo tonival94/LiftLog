@@ -3,6 +3,7 @@ import {
   PotentialSet,
   RecordedSet,
   RecordedWeightedExercise,
+  SetFatigue,
   WeightAppliesTo,
 } from '@/models/session-models/recorded-weighted-exercise';
 import { RecordedCardioExercise, RecordedCardioExerciseSet } from '@/models/session-models/recorded-cardio-exercise';
@@ -21,5 +22,6 @@ export {
   EmptySession,
   freeformSessionName,
   fromRecordedExerciseJSON,
+  SetFatigue,
   WeightAppliesTo,
 };

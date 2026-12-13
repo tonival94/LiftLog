@@ -9,6 +9,7 @@ import { OffsetDateTime } from '@js-joda/core';
 import { Updater } from '@/utils/types';
 import { useTranslate } from '@tolgee/react';
 import { useAppSelector } from '@/store';
+import { PreviousSessionRow, SetFatigueRow } from '@/components/workout/weighted/set-fatigue-rows';
 
 interface WeightedExerciseProps {
   recordedExercise: RecordedWeightedExercise;
@@ -35,6 +36,16 @@ export default function WeightedExercise(props: WeightedExerciseProps) {
   const [weightEditOriginal, setWeightEditOriginal] = useState<RecordedWeightedExercise>();
   const [weightEditScope, setWeightEditScope] = useState<{ setIndex: number; applyTo: WeightAppliesTo }>();
   const showPreviousReps = useAppSelector((x) => x.settings.showPreviousRepsInWorkout);
+  const [tileWidths, setTileWidths] = useState<(number | undefined)[]>([]);
+  const measureTile = (index: number, width: number) =>
+    setTileWidths((widths) => {
+      if (widths[index] === width) {
+        return widths;
+      }
+      const next = [...widths];
+      next[index] = width;
+      return next;
+    });
 
   const setToStartNext = recordedExercise.potentialSets.findIndex((x) => !x.isComplete);
 
@@ -59,49 +70,61 @@ export default function WeightedExercise(props: WeightedExerciseProps) {
       ) : undefined}
       <View style={{ flexDirection: 'row', gap: spacing[2], flexWrap: 'wrap' }}>
         {recordedExercise.potentialSets.map((set, index) => (
-          <PotentialSetCounter
-            isReadonly={props.isReadonly}
-            key={index}
-            repsTarget={recordedExercise.repsTargetForSet(index)}
-            onTap={() => {
-              const time = timeProvider();
-              updateExercise((ex) => ex.withCycledRepCount(index, time));
-            }}
-            previousRepCount={
-              showPreviousReps ? props.previousLineageExercise?.potentialSets[index]?.set?.repsCompleted : undefined
-            }
-            onUpdateReps={(reps) => {
-              const time = timeProvider();
-              updateExercise((ex) => ex.withRepCount(index, reps, time));
-            }}
-            editorSubtitle={t('exercise.set_of_exercise.label', {
-              exercise: recordedExercise.blueprint.name,
-              number: index + 1,
-            })}
-            onBeginWeightEdit={() => setWeightEditOriginal(recordedExercise)}
-            onWeightEditScopeChange={(applyTo) =>
-              setWeightEditScope((current) =>
-                applyTo ? { setIndex: index, applyTo } : current?.setIndex === index ? undefined : current,
-              )
-            }
-            weightHighlighted={
-              !!weightEditScope &&
-              (weightEditScope.applyTo === 'allSets' ||
-                (weightEditScope.applyTo === 'thisSet' && weightEditScope.setIndex === index) ||
-                (weightEditScope.applyTo === 'uncompletedSets' &&
-                  !(weightEditOriginal ?? recordedExercise).potentialSets[index]?.set))
-            }
-            onUpdateWeight={(w, applyTo) =>
-              updateExercise((ex) => ex.withWeightOver(weightEditOriginal ?? ex, index, w, applyTo))
-            }
-            set={set}
-            hasRemainingSets={recordedExercise.potentialSets.some((s) => !s.set)}
-            toStartNext={props.toStartNext && setToStartNext === index && !props.isReadonly}
-            resistance={recordedExercise.blueprint.resistance}
-            weightIncrement={recordedExercise.blueprint.weightIncrement}
-          />
+          <View key={index} onLayout={(e) => measureTile(index, e.nativeEvent.layout.width)}>
+            <PotentialSetCounter
+              isReadonly={props.isReadonly}
+              repsTarget={recordedExercise.repsTargetForSet(index)}
+              onTap={() => {
+                const time = timeProvider();
+                updateExercise((ex) => ex.withCycledRepCount(index, time));
+              }}
+              previousRepCount={
+                showPreviousReps ? props.previousLineageExercise?.potentialSets[index]?.set?.repsCompleted : undefined
+              }
+              onUpdateReps={(reps) => {
+                const time = timeProvider();
+                updateExercise((ex) => ex.withRepCount(index, reps, time));
+              }}
+              editorSubtitle={t('exercise.set_of_exercise.label', {
+                exercise: recordedExercise.blueprint.name,
+                number: index + 1,
+              })}
+              onBeginWeightEdit={() => setWeightEditOriginal(recordedExercise)}
+              onWeightEditScopeChange={(applyTo) =>
+                setWeightEditScope((current) =>
+                  applyTo ? { setIndex: index, applyTo } : current?.setIndex === index ? undefined : current,
+                )
+              }
+              weightHighlighted={
+                !!weightEditScope &&
+                (weightEditScope.applyTo === 'allSets' ||
+                  (weightEditScope.applyTo === 'thisSet' && weightEditScope.setIndex === index) ||
+                  (weightEditScope.applyTo === 'uncompletedSets' &&
+                    !(weightEditOriginal ?? recordedExercise).potentialSets[index]?.set))
+              }
+              onUpdateWeight={(w, applyTo) =>
+                updateExercise((ex) => ex.withWeightOver(weightEditOriginal ?? ex, index, w, applyTo))
+              }
+              set={set}
+              hasRemainingSets={recordedExercise.potentialSets.some((s) => !s.set)}
+              toStartNext={props.toStartNext && setToStartNext === index && !props.isReadonly}
+              resistance={recordedExercise.blueprint.resistance}
+              weightIncrement={recordedExercise.blueprint.weightIncrement}
+            />
+          </View>
         ))}
       </View>
+      <SetFatigueRow
+        sets={recordedExercise.potentialSets}
+        widths={tileWidths}
+        onCycle={props.isReadonly ? undefined : (index) => updateExercise((ex) => ex.withCycledFatigue(index))}
+      />
+      <PreviousSessionRow
+        sets={recordedExercise.potentialSets}
+        widths={tileWidths}
+        previous={props.previousLineageExercise}
+        resistance={recordedExercise.blueprint.resistance}
+      />
     </ExerciseSection>
   );
 }

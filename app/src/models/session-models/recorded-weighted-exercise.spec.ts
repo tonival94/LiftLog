@@ -97,6 +97,26 @@ describe('RecordedWeightedExercise.withNothingCompleted', () => {
   });
 });
 
+describe('RecordedWeightedExercise.withCycledFatigue', () => {
+  it('cycles from unrated through easy, moderate and hard back to unrated', () => {
+    let exercise = makeRecordedExercise(makeWeightedBlueprint(), [undefined, undefined]);
+    const seen = [];
+    for (let i = 0; i < 4; i++) {
+      exercise = exercise.withCycledFatigue(0);
+      seen.push(exercise.potentialSets[0]!.fatigue);
+    }
+
+    expect(seen).toEqual(['easy', 'moderate', 'hard', undefined]);
+    expect(exercise.potentialSets[1]!.fatigue).toBeUndefined();
+  });
+
+  it('is cleared with the recorded sets', () => {
+    const exercise = makeRecordedExercise(makeWeightedBlueprint(), [10]).withCycledFatigue(0);
+
+    expect(exercise.withNothingCompleted().potentialSets[0]!.fatigue).toBeUndefined();
+  });
+});
+
 // ─── getSet ───────────────────────────────────────────────────────────────────
 
 describe('RecordedWeightedExercise.getSet', () => {
