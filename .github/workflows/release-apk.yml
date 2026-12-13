@@ -1,0 +1,100 @@
+name: Release APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - app/**
+      - .github/workflows/release-apk.yml
+  workflow_dispatch:
+
+concurrency:
+  group: release-apk
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      EXPO_PUBLIC_REVENUECAT_GOOGLE_API_KEY: goog_dummy_key_for_fork_build
+      VERSION: 1.0.${{ github.run_number }}
+    steps:
+      - name: Check signing secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASS" ]; then
+            echo "::error::Add the ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASS repository secrets. Without a stable key, installed copies cannot be updated."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: ./app/package-lock.json
+
+      - name: Setup JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Setup Android SDK Tools
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+
+      - name: Install
+        run: npm ci
+        working-directory: ./app
+
+      - name: Test
+        run: npx vitest run
+        working-directory: ./app
+
+      - name: Prebuild
+        run: npm run prebuild
+        working-directory: ./app
+
+      - name: Put keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: echo "${ANDROID_KEYSTORE_BASE64}" | base64 -d > liftlog.keystore
+        working-directory: ./app/android/app
+
+      - name: Build signed APK
+        env:
+          ORG_GRADLE_PROJECT_ANDROID_UPLOAD_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ORG_GRADLE_PROJECT_ANDROID_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: ./gradlew assembleRelease
+          "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+          -Pkotlin.daemon.jvmargs=-Xmx2g
+          -PreactNativeArchitectures=arm64-v8a
+          -PANDROID_UPLOAD_STORE_FILE=liftlog.keystore
+          -PANDROID_UPLOAD_KEY_ALIAS=liftlog
+          "-PDISPLAY_VERSION=$VERSION"
+          "-PBUILD_NUMBER=$BUILD_NUMBER"
+        working-directory: ./app/android
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/android/app/build/outputs/apk/release/app-release.apk "liftlog-$VERSION-arm64-v8a.apk"
+          gh release create "v$VERSION" "liftlog-$VERSION-arm64-v8a.apk" \
+            --target "$GITHUB_SHA" \
+            --title "LiftLog $VERSION" \
+            --generate-notes
