@@ -1,4 +1,5 @@
 import type { DeloadStyle } from '@/models/deload';
+import { defaultFatigueFaces, FatigueFaces, fatigueLevels, isFatigueFaceFor } from '@/models/fatigue-faces';
 import { DayOfWeek, Instant } from '@js-joda/core';
 import { match, P } from 'ts-pattern';
 
@@ -93,4 +94,27 @@ export const instantCodec: Codec<Instant> = {
     }
   },
   serialize: (value) => value.toString(),
+};
+
+export const fatigueFacesCodec: Codec<FatigueFaces> = {
+  deserialize: (raw) => {
+    if (raw === undefined) {
+      return undefined;
+    }
+    let parsed: Record<string, unknown>;
+    try {
+      parsed = JSON.parse(raw) as Record<string, unknown>;
+    } catch {
+      return undefined;
+    }
+    const faces = { ...defaultFatigueFaces };
+    for (const level of fatigueLevels) {
+      const face = parsed?.[level];
+      if (isFatigueFaceFor(level, face)) {
+        (faces as Record<string, unknown>)[level] = face;
+      }
+    }
+    return faces;
+  },
+  serialize: (value) => JSON.stringify(value),
 };

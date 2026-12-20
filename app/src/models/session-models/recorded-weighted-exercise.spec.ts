@@ -98,15 +98,15 @@ describe('RecordedWeightedExercise.withNothingCompleted', () => {
 });
 
 describe('RecordedWeightedExercise.withCycledFatigue', () => {
-  it('cycles from unrated through easy, moderate and hard back to unrated', () => {
+  it('cycles from unrated through too easy, easy, moderate and hard back to unrated', () => {
     let exercise = makeRecordedExercise(makeWeightedBlueprint(), [undefined, undefined]);
     const seen = [];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 5; i++) {
       exercise = exercise.withCycledFatigue(0);
       seen.push(exercise.potentialSets[0]!.fatigue);
     }
 
-    expect(seen).toEqual(['easy', 'moderate', 'hard', undefined]);
+    expect(seen).toEqual(['too_easy', 'easy', 'moderate', 'hard', undefined]);
     expect(exercise.potentialSets[1]!.fatigue).toBeUndefined();
   });
 

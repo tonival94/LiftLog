@@ -8,6 +8,7 @@ import {
   setKeepScreenAwakeDuringWorkout,
   setNotesExpandedByDefault,
   setShowPlanNotesInWorkout,
+  setFatigueFaces,
   setShowPreviousRepsInWorkout,
   setShowPostWorkoutSummary,
 } from '@/store/settings';
@@ -16,6 +17,10 @@ import { useDispatch } from 'react-redux';
 import { SettingsPage } from '@/components/layout/settings-page';
 import { SegmentedGroup } from '@/components/foundation/segmented-list';
 import { SegmentedListSwitch } from '@/components/foundation/segmented-list-switch';
+import { SegmentedListSelect } from '@/components/foundation/segmented-list-select';
+import { SectionHeader } from '@/components/foundation/section-header';
+import { fatigueFaceIcons } from '@/components/workout/weighted/fatigue-face';
+import { fatigueFaceOptions, fatigueLevels } from '@/models/fatigue-faces';
 
 export default function WorkoutConfigurationPage() {
   const { t } = useTranslate();
@@ -62,6 +67,26 @@ export default function WorkoutConfigurationPage() {
           value={settings.keepScreenAwakeDuringWorkout}
           onValueChange={(value) => dispatch(setKeepScreenAwakeDuringWorkout(value))}
         />
+      </SegmentedGroup>
+
+      <SectionHeader title={t('workout.fatigue_faces.title')} />
+      <SegmentedGroup>
+        {fatigueLevels.map((level) => (
+          <SegmentedListSelect<string>
+            key={level}
+            testID={`fatigueFace-${level}`}
+            label={t(`workout.set_fatigue.${level}.label`)}
+            icon={fatigueFaceIcons[settings.fatigueFaces[level]]}
+            systemImage="face.smiling"
+            value={settings.fatigueFaces[level]}
+            options={fatigueFaceOptions[level].map((face) => ({
+              value: face,
+              label: t(`workout.fatigue_face.${face}.label`),
+              icon: fatigueFaceIcons[face],
+            }))}
+            onChange={(face) => dispatch(setFatigueFaces({ ...settings.fatigueFaces, [level]: face }))}
+          />
+        ))}
       </SegmentedGroup>
 
       <SegmentedGroup>

@@ -101,6 +101,7 @@ export const {
   setNotesExpandedByDefault,
   setShowPlanNotesInWorkout,
   setShowPreviousRepsInWorkout,
+  setFatigueFaces,
   setKeepScreenAwakeDuringWorkout,
   setExportToHealthAggregator,
   setShowPostWorkoutSummary,
