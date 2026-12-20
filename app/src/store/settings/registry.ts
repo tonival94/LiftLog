@@ -1,5 +1,6 @@
 import { BackendId } from '@/models/backend';
 import type { DeloadStyle } from '@/models/deload';
+import { defaultFatigueFaces, FatigueFaces } from '@/models/fatigue-faces';
 import { RemoteData } from '@/models/remote';
 import { DayOfWeek, Instant } from '@js-joda/core';
 import { ActionCreatorWithPreparedPayload, createAction, UnknownAction } from '@reduxjs/toolkit';
@@ -10,6 +11,7 @@ import {
   ColorSchemeSeed,
   dayOfWeekCodec,
   deloadStyleCodec,
+  fatigueFacesCodec,
   intCodec,
   PlansSortOrder,
   plansSortOrderCodec,
@@ -70,6 +72,7 @@ export const preferenceRegistry = {
   notesExpandedByDefault: pref({ default: true, codec: boolCodec }),
   showPlanNotesInWorkout: pref({ default: true, codec: boolCodec }),
   showPreviousRepsInWorkout: pref({ default: true, codec: boolCodec }),
+  fatigueFaces: pref<FatigueFaces>({ default: defaultFatigueFaces, codec: fatigueFacesCodec }),
   keepScreenAwakeDuringWorkout: pref({ default: true, codec: boolCodec }),
   showPostWorkoutSummary: pref({ default: true, codec: boolCodec }),
   deloadStyle: pref<DeloadStyle>({ default: 'lighterWeight', codec: deloadStyleCodec }),

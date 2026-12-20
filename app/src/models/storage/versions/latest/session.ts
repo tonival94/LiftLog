@@ -62,7 +62,7 @@ export interface PotentialSetJSON {
   fatigue?: SetFatigueJSON | undefined;
 }
 
-export type SetFatigueJSON = 'easy' | 'moderate' | 'hard';
+export type SetFatigueJSON = 'too_easy' | 'easy' | 'moderate' | 'hard';
 
 export interface RecordedSetJSON {
   /**

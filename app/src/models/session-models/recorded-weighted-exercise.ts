@@ -18,7 +18,7 @@ export type WeightAppliesTo = 'thisSet' | 'uncompletedSets' | 'allSets';
 
 export type SetFatigue = SetFatigueJSON;
 
-const fatigueCycle: (SetFatigue | undefined)[] = [undefined, 'easy', 'moderate', 'hard'];
+const fatigueCycle: (SetFatigue | undefined)[] = [undefined, 'too_easy', 'easy', 'moderate', 'hard'];
 export class RecordedWeightedExercise {
   readonly type = 'RecordedWeightedExercise';
 

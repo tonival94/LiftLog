@@ -1,6 +1,6 @@
 import { isSelectPickerValueEqual, SelectPickerProps, SelectPickerValue } from './select-picker-props';
 import { useAppTheme } from '@/hooks/useAppTheme';
-import { DropdownMenu, DropdownMenuItem, Host, Text, TextButton } from '@expo/ui/jetpack-compose';
+import { DropdownMenu, DropdownMenuItem, Host, Icon, Text, TextButton } from '@expo/ui/jetpack-compose';
 import { useState } from 'react';
 
 export default function SelectPicker<T extends SelectPickerValue>({
@@ -31,6 +31,11 @@ export default function SelectPicker<T extends SelectPickerValue>({
                 setExpanded(false);
               }}
             >
+              {option.icon !== undefined && (
+                <DropdownMenuItem.LeadingIcon>
+                  <Icon source={option.icon} size={24} />
+                </DropdownMenuItem.LeadingIcon>
+              )}
               <DropdownMenuItem.Text>
                 <Text>{option.label}</Text>
               </DropdownMenuItem.Text>

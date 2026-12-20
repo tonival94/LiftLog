@@ -1,11 +1,14 @@
 import { isLocalDateRange, isLocalDateRangeEqual, LocalDateRange } from '@/models/time-models';
 import { DayOfWeek, Period } from '@js-joda/core';
+import { ImageSourcePropType } from 'react-native';
 
 export type SelectPickerValue = number | string | Period | undefined | DayOfWeek | LocalDateRange;
 
 export interface SelectPickerOption<T> {
   value: T;
   label: string;
+  /** Android only: an XML vector drawable shown before the label in the menu. */
+  icon?: ImageSourcePropType;
   disabledAndHidden?: true;
 }
 

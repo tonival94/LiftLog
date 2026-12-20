@@ -2,6 +2,7 @@ import { AppText } from '@/components/foundation/app-text';
 import { NativeIcon } from '@/components/foundation/native-icon';
 import TouchableRipple from '@/components/foundation/touchable-ripple';
 import WeightFormat from '@/components/foundation/weight-format';
+import { FatigueFace } from '@/components/workout/weighted/fatigue-face';
 import { rounding, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useFormatDate } from '@/hooks/useFormatDate';
 import { Resistance } from '@/models/blueprint-models';
@@ -12,14 +13,19 @@ import HistoryIcon from '@expo/material-symbols/history.xml';
 import { useTranslate } from '@tolgee/react';
 import { View } from 'react-native';
 
-const fatigueEmoji: Record<SetFatigue, string> = { easy: '😄', moderate: '😑', hard: '😭' };
-
-function useFatigueBackground() {
+function useFatigueColors() {
   const { colors } = useAppTheme();
-  return (fatigue: SetFatigue | undefined) =>
-    fatigue === undefined
-      ? colors.surfaceContainerHigh
-      : withAlpha({ easy: colors.green, moderate: colors.orange, hard: colors.red }[fatigue], 0.25);
+  const tones: Record<SetFatigue, string> = {
+    too_easy: colors.blue,
+    easy: colors.green,
+    moderate: colors.orange,
+    hard: colors.red,
+  };
+  return {
+    background: (fatigue: SetFatigue | undefined) =>
+      fatigue === undefined ? colors.surfaceContainerHigh : withAlpha(tones[fatigue], 0.25),
+    foreground: (fatigue: SetFatigue) => tones[fatigue],
+  };
 }
 
 function useFatigueLabel() {
@@ -38,7 +44,7 @@ export function SetFatigueRow(props: {
   onCycle: ((index: number) => void) | undefined;
 }) {
   const { t } = useTranslate();
-  const background = useFatigueBackground();
+  const fatigueColors = useFatigueColors();
   const label = useFatigueLabel();
   return (
     <View style={{ flexDirection: 'row', gap: spacing[2], flexWrap: 'wrap', marginTop: spacing[2] }}>
@@ -49,7 +55,7 @@ export function SetFatigueRow(props: {
             ...cellWidth(props.widths, index),
             borderRadius: rounding.roundedRectangleRadius,
             overflow: 'hidden',
-            backgroundColor: background(set.fatigue),
+            backgroundColor: fatigueColors.background(set.fatigue),
           }}
         >
           <TouchableRipple
@@ -59,7 +65,9 @@ export function SetFatigueRow(props: {
             accessibilityLabel={t('workout.set_fatigue.a11y.label', { number: index + 1, value: label(set.fatigue) })}
             style={{ height: spacing[11], alignItems: 'center', justifyContent: 'center' }}
           >
-            <AppText variant="titleLarge">{set.fatigue ? fatigueEmoji[set.fatigue] : ''}</AppText>
+            {set.fatigue && (
+              <FatigueFace fatigue={set.fatigue} size={28} color={fatigueColors.foreground(set.fatigue)} />
+            )}
           </TouchableRipple>
         </View>
       ))}
@@ -77,6 +85,7 @@ export function PreviousSessionRow(props: {
   const { colors } = useAppTheme();
   const formatDate = useFormatDate();
   const label = useFatigueLabel();
+  const fatigueColors = useFatigueColors();
   const date = props.previous?.latestTime?.toLocalDate();
   const showsWeight = props.resistance !== 'none';
   return (
@@ -123,9 +132,15 @@ export function PreviousSessionRow(props: {
                     - {shortFormatWeightUnit(set.weight.unit)}
                   </AppText>
                 ))}
-              <AppText variant="titleMedium" style={{ opacity: 0.75 }}>
-                {previousSet?.fatigue ? fatigueEmoji[previousSet.fatigue] : ''}
-              </AppText>
+              {previousSet?.fatigue && (
+                <View style={{ opacity: 0.75 }}>
+                  <FatigueFace
+                    fatigue={previousSet.fatigue}
+                    size={22}
+                    color={fatigueColors.foreground(previousSet.fatigue)}
+                  />
+                </View>
+              )}
             </View>
           );
         })}
